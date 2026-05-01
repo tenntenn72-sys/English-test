@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Test B1/B2 — 10-р анги</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --border: #e0dfd8;
+    --text: #1a1a18;
+    --muted: #6b6b67;
+    --hint: #9b9b96;
+    --accent: #1a1a18;
+    --green-bg: #eaf3de; --green-text: #27500a; --green-border: #639922;
+    --red-bg: #fcebeb; --red-text: #791f1f; --red-border: #e24b4a;
+    --blue-bg: #e6f1fb; --blue-text: #0c447c; --blue-border: #185fa5;
+    --amber-bg: #faeeda; --amber-text: #633806; --amber-border: #ef9f27;
+    --radius: 10px; --radius-sm: 7px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .container { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1rem;
+  }
+
+  /* WELCOME */
+  .flag { font-size: 48px; text-align: center; display: block; margin-bottom: 1rem; }
+  h1 { font-size: 22px; font-weight: 600; text-align: center; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 1.25rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 1.5rem; }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .form-group { margin-bottom: 1rem; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+  input[type="text"], select {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus, select:focus { border-color: #888; }
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  .btn-outline:hover { background: var(--bg); }
+
+  /* TIMER */
+  .timer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .timer-label { font-size: 12px; color: var(--muted); }
+  .timer-display {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.3s;
+  }
+  .timer-display.warning { color: #ba7517; }
+  .timer-display.danger { color: #a32d2d; }
+  .timer-track { flex: 1; height: 5px; background: var(--bg); border-radius: 3px; margin: 0 12px; overflow: hidden; }
+  .timer-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 1s linear, background 0.3s; }
+
+  /* QUIZ HEADER */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .quiz-meta { font-size: 13px; color: var(--muted); }
+  .quiz-meta strong { color: var(--text); }
+  .progress-track { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 12px; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s; }
+
+  /* QUESTION */
+  .cat-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  .cat-grammar { background: var(--blue-bg); color: var(--blue-text); }
+  .cat-tense { background: var(--green-bg); color: var(--green-text); }
+  .cat-error { background: var(--amber-bg); color: var(--amber-text); }
+  .q-number { font-size: 12px; color: var(--hint); margin-bottom: 6px; }
+  .q-text { font-size: 16px; line-height: 1.65; margin-bottom: 1.25rem; font-weight: 500; }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    text-align: left;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .opt:hover:not(.locked) { background: var(--bg); border-color: #bbb; }
+  .opt.chosen { border-color: var(--blue-border); background: var(--blue-bg); color: var(--blue-text); }
+  .opt.correct { border-color: var(--green-border); background: var(--green-bg); color: var(--green-text); }
+  .opt.wrong { border-color: var(--red-border); background: var(--red-bg); color: var(--red-text); }
+  .opt.locked { cursor: default; }
+  .opt-letter {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback.correct { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+  .feedback.wrong { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+
+  /* NAV */
+  .nav-row { display: flex; gap: 9px; margin-top: 10px; }
+  .btn-nav {
+    flex: 1; padding: 11px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    transition: opacity 0.12s;
+  }
+  .btn-nav:hover { background: var(--bg); }
+  .btn-nav.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-nav.primary:hover { opacity: 0.85; }
+
+  /* RESULT */
+  .score-circle {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+  }
+  .score-big { font-size: 32px; font-weight: 700; }
+  .score-small { font-size: 13px; color: var(--muted); }
+  .grade-text { font-size: 20px; font-weight: 600; text-align: center; margin-bottom: 0.25rem; }
+  .grade-msg { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 1.25rem; }
+  .stats3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; margin-bottom: 1.25rem; }
+  .stat-box { background: var(--bg); border-radius: var(--radius-sm); padding: 0.75rem; text-align: center; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-val { font-size: 20px; font-weight: 600; }
+  .review-item {
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 7px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+  }
+  .review-item.ok { border-left: 3px solid var(--green-border); }
+  .review-item.no { border-left: 3px solid var(--red-border); }
+  .review-q { font-weight: 500; margin-bottom: 3px; color: var(--text); }
+  .review-d { font-size: 12px; color: var(--muted); }
+
+  /* TEACHER */
+  .teacher-top {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1rem;
+  }
+  .teacher-title { font-size: 18px; font-weight: 600; }
+  .teacher-sub { font-size: 13px; color: var(--muted); }
+  .class-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+  .ctab {
+    padding: 5px 13px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text);
+    transition: all 0.12s;
+  }
+  .ctab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .summary4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; margin-bottom: 1rem; }
+  @media (max-width: 500px) { .summary4 { grid-template-columns: repeat(2,1fr); } .stats3 { grid-template-columns: repeat(3,1fr); } }
+  .scard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; }
+  .scard-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .scard-val { font-size: 22px; font-weight: 700; }
+  .toggle-tabs { display: flex; gap: 7px; margin-bottom: 1rem; }
+  .ttab {
+    padding: 6px 15px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px; cursor: pointer;
+    background: var(--surface); color: var(--text);
+  }
+  .ttab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .t-table { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 1rem; }
+  .t-head { display: grid; grid-template-columns: 2fr 0.8fr 0.8fr 0.8fr 1.2fr; padding: 9px 14px; background: var(--bg); font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .t-row { display: grid; grid-template-columns: 2fr 0.8fr 0.8fr 0.8fr 1.2fr; padding: 9px 14px; border-top: 1px solid var(--border); font-size: 13px; align-items: center; }
+  .t-row:hover { background: var(--bg); }
+  .gbadge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .ga { background: var(--green-bg); color: var(--green-text); }
+  .gb { background: var(--blue-bg); color: var(--blue-text); }
+  .gc { background: var(--amber-bg); color: var(--amber-text); }
+  .gd { background: var(--red-bg); color: var(--red-text); }
+  .analysis-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-name { font-size: 13px; color: var(--muted); width: 130px; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 9px; background: var(--bg); border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 5px; transition: width 0.6s ease; }
+  .bf-grammar { background: #378add; }
+  .bf-tense { background: #639922; }
+  .bf-error { background: #ef9f27; }
+  .bar-pct { font-size: 12px; color: var(--muted); width: 36px; text-align: right; font-weight: 500; }
+  .alert-weak { background: var(--amber-bg); border: 1px solid var(--amber-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; font-size: 13px; color: var(--amber-text); margin-top: 1rem; }
+  .alert-ok { background: var(--green-bg); border: 1px solid var(--green-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; font-size: 13px; color: var(--green-text); margin-top: 1rem; }
+  .weak-tag { display: inline-block; background: #fac775; color: #412402; padding: 2px 9px; border-radius: 20px; font-size: 11px; margin: 2px; font-weight: 500; }
+  .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--muted); font-size: 14px; }
+  .clear-btn { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 12px; cursor: pointer; }
+  .timeout-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 999;
+    display: none;
+  }
+  .timeout-box {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 2rem;
+    text-align: center;
+    max-width: 320px;
+    width: 90%;
+  }
+  .timeout-icon { font-size: 40px; margin-bottom: 0.75rem; }
+  .timeout-title { font-size: 18px; font-weight: 600; margin-bottom: 0.5rem; }
+  .timeout-msg { font-size: 14px; color: var(--muted); margin-bottom: 1.25rem; }
+</style>
+</head>
+<body>
+
+<!-- TIMEOUT OVERLAY -->
+<div class="timeout-overlay" id="timeout-overlay">
+  <div class="timeout-box">
+    <div class="timeout-icon">⏰</div>
+    <div class="timeout-title">Хугацаа дууслаа!</div>
+    <div class="timeout-msg">30 минутын хугацаа дуусав. Таны хариултуудыг автоматаар хадгалж, дүн харуулна.</div>
+    <button class="btn btn-primary" onclick="forceSubmit()">Дүн харах →</button>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- SCREEN: WELCOME -->
+<div id="screen-welcome" class="screen active">
+  <div class="card" style="text-align:center">
+    <span class="flag">🇬🇧</span>
+    <h1>English Language Test</h1>
+    <div class="subtitle">Grammar · Tenses · Error Identification</div>
+    <div class="chips">
+      <span class="chip">📝 20 асуулт</span>
+      <span class="chip">4 хувилбар</span>
+      <span class="chip">⏱ 30 минут</span>
+      <span class="chip">B1–B2 түвшин</span>
+    </div>
+    <div class="form-group">
+      <label>Нэр, овог</label>
+      <input type="text" id="inp-name" placeholder="Жишээ: Болд Баатар" />
+    </div>
+    <div class="form-group">
+      <label>Анги</label>
+      <select id="inp-class">
+        <option value="">— Анги сонгох —</option>
+        <option>10А</option><option>10Б</option><option>10В</option>
+        <option>10Г</option><option>10Д</option><option>10Е</option><option>10Ё</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="startTest()">Тест эхлэх →</button>
+    <button class="btn btn-outline" onclick="showTeacher()">👨‍🏫 Багшийн дашбоард</button>
+  </div>
+</div>
+
+<!-- SCREEN: QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="timer-bar">
+    <div>
+      <div class="timer-label">Үлдсэн хугацаа</div>
+    </div>
+    <div class="timer-track"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+    <div class="timer-display" id="timer-display">30:00</div>
+  </div>
+  <div class="quiz-header">
+    <div class="quiz-meta">Асуулт <strong id="q-cur">1</strong> / 20</div>
+    <div class="quiz-meta" id="q-cat-hdr"></div>
+    <div class="quiz-meta">Оноо: <strong id="q-score">0</strong></div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="prog" style="width:5%"></div></div>
+  <div class="card" style="padding:1.5rem">
+    <div id="q-cat-tag"></div>
+    <div class="q-number" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="q-opts"></div>
+    <div class="feedback" id="q-fb"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn-nav" id="btn-prev" onclick="go(-1)" style="display:none">← Өмнөх</button>
+    <button class="btn-nav primary" id="btn-next" onclick="go(1)">Дараах →</button>
+  </div>
+</div>
+
+<!-- SCREEN: RESULT -->
+<div id="screen-result" class="screen">
+  <div class="card" style="text-align:center">
+    <div class="score-circle">
+      <div class="score-big" id="r-score">0</div>
+      <div class="score-small">/ 20</div>
+    </div>
+    <div class="grade-text" id="r-grade"></div>
+    <div class="grade-msg" id="r-msg"></div>
+    <div class="stats3">
+      <div class="stat-box"><div class="stat-label">Grammar</div><div class="stat-val" id="r-g">0/7</div></div>
+      <div class="stat-box"><div class="stat-label">Tenses</div><div class="stat-val" id="r-t">0/7</div></div>
+      <div class="stat-box"><div class="stat-label">Error ID</div><div class="stat-val" id="r-e">0/6</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-nav" style="flex:1" onclick="goHome()">↺ Нүүр хуудас</button>
+      <button class="btn-nav primary" style="flex:1" onclick="showTeacher()">📊 Дашбоард</button>
+    </div>
+  </div>
+  <div id="review-list"></div>
+</div>
+
+<!-- SCREEN: TEACHER -->
+<div id="screen-teacher" class="screen">
+  <div class="teacher-top">
+    <div>
+      <div class="teacher-title">Багшийн дашбоард</div>
+      <div class="teacher-sub">Бүх ангиудын дүн, анализ</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="clear-btn" onclick="clearData()">🗑 Устгах</button>
+      <button class="btn-nav" style="padding:7px 14px;font-size:13px" onclick="goHome()">← Буцах</button>
+    </div>
+  </div>
+  <div class="class-tabs" id="class-tabs"></div>
+  <div class="summary4" id="summary4"></div>
+  <div class="toggle-tabs">
+    <button class="ttab active" id="ttab-s" onclick="switchTab('s')">Сурагчид</button>
+    <button class="ttab" id="ttab-a" onclick="switchTab('a')">Анализ</button>
+  </div>
+  <div id="t-students"></div>
+  <div id="t-analysis" style="display:none"></div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const QS = [
+  {cat:'grammar',text:'She ___ to school every day by bus.',opts:['go','goes','going','gone'],ans:1,exp:'Present Simple: 3rd person singular → verb+s (goes)'},
+  {cat:'tense',text:'By the time we arrived, they ___ already ___ dinner.',opts:['have / eat','had / eaten','were / eating','will / eat'],ans:1,exp:'Past Perfect: had + past participle. Action completed before another past action.'},
+  {cat:'error',text:'Find the error: "He don\'t know the answer to the question."',opts:['He','don\'t','know','question'],ans:1,exp:'"don\'t" → "doesn\'t"  (3rd person singular requires doesn\'t)'},
+  {cat:'grammar',text:'If I ___ you, I would apologize immediately.',opts:['am','was','were','had been'],ans:2,exp:'2nd conditional: If I were you... (subjunctive — "were" for all persons)'},
+  {cat:'tense',text:'They ___ for three hours when it started to rain.',opts:['walked','have been walking','had been walking','were walking'],ans:2,exp:'Past Perfect Continuous: had been walking — emphasizes duration before a past event.'},
+  {cat:'error',text:'Find the error: "She is more smarter than her sister."',opts:['She is','more smarter','than','her sister'],ans:1,exp:'"more smarter" → "smarter" — never use "more" with a one-syllable comparative.'},
+  {cat:'grammar',text:'The report must ___ by Friday.',opts:['submit','be submitted','submitted','submitting'],ans:1,exp:'Modal passive: must + be + past participle (must be submitted).'},
+  {cat:'tense',text:'I ___ in this city since 2018.',opts:['live','lived','have lived','had lived'],ans:2,exp:'Present Perfect: have/has + past participle. Used with "since" for ongoing situations.'},
+  {cat:'error',text:'Find the error: "Neither the students nor the teacher were happy."',opts:['Neither','the students','nor the teacher','were happy'],ans:3,exp:'"were" → "was" — Neither...nor: verb agrees with the subject closest to it (teacher → singular).'},
+  {cat:'grammar',text:'She suggested ___ the meeting until next week.',opts:['postpone','to postpone','postponing','postponed'],ans:2,exp:'"suggest" takes a gerund (-ing): suggest postponing.'},
+  {cat:'tense',text:'The sun ___ when we left the party.',opts:['rises','was rising','has risen','had risen'],ans:1,exp:'Past Continuous: was rising — describes an ongoing background action at a specific past moment.'},
+  {cat:'error',text:'Find the error: "He has been working here since five years."',opts:['He has been','working here','since','five years'],ans:2,exp:'"since" → "for" — use "for" with a period of time, "since" with a point in time.'},
+  {cat:'grammar',text:'Despite ___ hard, she failed the exam.',opts:['study','studied','studying','to study'],ans:2,exp:'"Despite" is a preposition and must be followed by a gerund (-ing form): despite studying.'},
+  {cat:'tense',text:'By next year, she ___ her degree.',opts:['finishes','will finish','will have finished','has finished'],ans:2,exp:'Future Perfect: will have finished — an action completed before a future point.'},
+  {cat:'grammar',text:'He asked me ___ the window.',opts:['close','to close','closing','closed'],ans:1,exp:'"ask" + object + to-infinitive: asked me to close.'},
+  {cat:'tense',text:'When I was young, I ___ swim for hours without getting tired.',opts:['can','could','was able','would'],ans:1,exp:'"could" = past general ability. "was able to" is used for a specific achieved action.'},
+  {cat:'error',text:'Find the error: "The informations you gave me was very useful."',opts:['The','informations','was','very useful'],ans:1,exp:'"informations" → "information" — uncountable noun, has no plural form. Also "was" → "were" is a secondary error; the main error is "informations".'},
+  {cat:'grammar',text:"It's high time you ___ your driving test.",opts:['take','took','had taken','have taken'],ans:1,exp:'"It\'s high time" + past simple (subjunctive-like): It\'s high time you took.'},
+  {cat:'tense',text:'She ___ the email before the meeting started.',opts:['sent','had sent','has sent','was sending'],ans:1,exp:'Past Perfect: had sent — action completed before another past action (meeting started).'},
+  {cat:'error',text:'Find the error: "I look forward to hear from you soon."',opts:['I look','forward to','hear','from you'],ans:2,exp:'"hear" → "hearing" — "look forward to" is a phrasal verb; "to" is a preposition, so it takes a gerund.'}
+];
+
+const CATS = {grammar:'Grammar',tense:'Tenses',error:'Error Identification'};
+const LETTERS = ['A','B','C','D'];
+const TOTAL_SECS = 30 * 60;
+
+let st = { q:0, ans:new Array(20).fill(null), done:new Array(20).fill(false), score:0, name:'', cls:'', submitted:false };
+let timerInterval = null;
+let secsLeft = TOTAL_SECS;
+
+function getResults() {
+  try { return JSON.parse(localStorage.getItem('eng_results') || '[]'); } catch(e) { return []; }
+}
+function saveResults(arr) {
+  try { localStorage.setItem('eng_results', JSON.stringify(arr)); } catch(e) {}
+}
+
+function showOnly(id) {
+  ['welcome','quiz','result','teacher'].forEach(s => {
+    const el = document.getElementById('screen-'+s);
+    if (el) el.classList.toggle('active', s === id);
+  });
+}
+
+function startTest() {
+  const name = document.getElementById('inp-name').value.trim();
+  const cls = document.getElementById('inp-class').value;
+  if (!name) { alert('Нэрээ оруулна уу.'); return; }
+  if (!cls) { alert('Анги сонгоно уу.'); return; }
+  st = { q:0, ans:new Array(20).fill(null), done:new Array(20).fill(false), score:0, name, cls, submitted:false };
+  secsLeft = TOTAL_SECS;
+  showOnly('quiz');
+  renderQ();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    secsLeft--;
+    updateTimerUI();
+    if (secsLeft <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('timeout-overlay').style.display = 'flex';
+    }
+  }, 1000);
+  updateTimerUI();
+}
+
+function updateTimerUI() {
+  const m = Math.floor(secsLeft / 60);
+  const s = secsLeft % 60;
+  const disp = document.getElementById('timer-display');
+  const fill = document.getElementById('timer-fill');
+  if (!disp) return;
+  disp.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  const pct = secsLeft / TOTAL_SECS * 100;
+  fill.style.width = pct + '%';
+  disp.className = 'timer-display';
+  fill.style.background = '#1a1a18';
+  if (secsLeft <= 300) { disp.classList.add('danger'); fill.style.background = '#a32d2d'; }
+  else if (secsLeft <= 600) { disp.classList.add('warning'); fill.style.background = '#ba7517'; }
+}
+
+function forceSubmit() {
+  document.getElementById('timeout-overlay').style.display = 'none';
+  showResult();
+}
+
+function renderQ() {
+  const q = QS[st.q];
+  document.getElementById('q-cur').textContent = st.q + 1;
+  document.getElementById('q-score').textContent = st.score;
+  document.getElementById('prog').style.width = ((st.q+1)/20*100) + '%';
+  document.getElementById('q-cat-hdr').textContent = CATS[q.cat];
+  document.getElementById('q-cat-tag').innerHTML = '<span class="cat-tag cat-'+q.cat+'">'+CATS[q.cat]+'</span>';
+  document.getElementById('q-num').textContent = 'Асуулт ' + (st.q+1) + ' / 20';
+  document.getElementById('q-text').textContent = q.text;
+  const opts = q.opts.map((o,i) => {
+    let cls = 'opt';
+    if (st.done[st.q]) {
+      cls += ' locked';
+      if (i === q.ans) cls += ' correct';
+      else if (i === st.ans[st.q]) cls += ' wrong';
+    } else if (i === st.ans[st.q]) cls += ' chosen';
+    return '<button class="'+cls+'" onclick="pick('+i+')">' +
+      '<span class="opt-letter">'+LETTERS[i]+'</span>' + o + '</button>';
+  }).join('');
+  document.getElementById('q-opts').innerHTML = opts;
+  const fb = document.getElementById('q-fb');
+  if (st.done[st.q]) {
+    const ok = st.ans[st.q] === q.ans;
+    fb.className = 'feedback ' + (ok ? 'correct' : 'wrong');
+    fb.style.display = 'block';
+    fb.textContent = (ok ? '✓ Зөв! ' : '✗ Буруу. ') + q.exp;
+  } else { fb.style.display = 'none'; }
+  document.getElementById('btn-prev').style.display = st.q > 0 ? '' : 'none';
+  const btnN = document.getElementById('btn-next');
+  btnN.textContent = st.q === 19 ? 'Дүн харах →' : 'Дараах →';
+}
+
+function pick(i) {
+  if (st.done[st.q]) return;
+  st.ans[st.q] = i;
+  st.done[st.q] = true;
+  if (i === QS[st.q].ans) st.score++;
+  renderQ();
+}
+
+function go(dir) {
+  if (dir === 1 && st.q === 19) { showResult(); return; }
+  st.q = Math.max(0, Math.min(19, st.q + dir));
+  renderQ();
+}
+
+function showResult() {
+  clearInterval(timerInterval);
+  let g=0, t=0, e=0;
+  QS.forEach((q,i) => {
+    if (st.ans[i] === q.ans) {
+      if (q.cat==='grammar') g++;
+      else if (q.cat==='tense') t++;
+      else e++;
+    }
+  });
+  const pct = Math.round(st.score/20*100);
+  let grade, msg;
+  if (pct>=90){grade='A — Excellent';msg='Гайхалтай! Та B2 түвшний мэдлэгтэй.';}
+  else if (pct>=75){grade='B — Good';msg='Сайн хийлээ! B1/B2 хооронд байна.';}
+  else if (pct>=60){grade='C — Satisfactory';msg='Дунд зэрэг. Дасгал хийхийг зөвлөж байна.';}
+  else {grade='D — Needs Work';msg='Суурь дүрмүүдийг дахин давтах хэрэгтэй.';}
+  document.getElementById('r-score').textContent = st.score;
+  document.getElementById('r-grade').textContent = grade;
+  document.getElementById('r-msg').textContent = msg;
+  document.getElementById('r-g').textContent = g+'/7';
+  document.getElementById('r-t').textContent = t+'/7';
+  document.getElementById('r-e').textContent = e+'/6';
+  document.getElementById('review-list').innerHTML = QS.map((q,i) => {
+    const ok = st.ans[i]===q.ans;
+    return '<div class="review-item '+(ok?'ok':'no')+'">' +
+      '<div class="review-q">'+(i+1)+'. '+q.text.substring(0,65)+(q.text.length>65?'…':'')+'</div>' +
+      '<div class="review-d">'+(ok?'✓ Зөв':'✗ Буруу — '+q.exp)+'</div></div>';
+  }).join('');
+  if (!st.submitted) {
+    const arr = getResults();
+    arr.push({name:st.name,cls:st.cls,score:st.score,pct,grade:grade.split(' ')[0],g,t,e,time:new Date().toLocaleString('mn-MN')});
+    saveResults(arr);
+    st.submitted = true;
+  }
+  showOnly('result');
+}
+
+function goHome() { clearInterval(timerInterval); showOnly('welcome'); }
+
+let classFilter = 'all';
+let activeTab = 's';
+
+function showTeacher() {
+  classFilter = 'all';
+  renderTeacher();
+  showOnly('teacher');
+}
+
+function renderTeacher() {
+  const classes = ['all','10А','10Б','10В','10Г','10Д','10Е','10Ё'];
+  document.getElementById('class-tabs').innerHTML = classes.map(c =>
+    '<button class="ctab'+(c===classFilter?' active':'')+'" onclick="filterClass(\''+c+'\')">'+
+    (c==='all'?'Бүгд':c)+'</button>').join('');
+  const all = getResults();
+  const data = classFilter==='all' ? all : all.filter(r=>r.cls===classFilter);
+  const n = data.length;
+  const avg = n ? (data.reduce((a,r)=>a+r.score,0)/n).toFixed(1) : '—';
+  const avgP = n ? Math.round(data.reduce((a,r)=>a+r.pct,0)/n)+'%' : '—';
+  const pass = data.filter(r=>r.pct>=60).length;
+  document.getElementById('summary4').innerHTML =
+    '<div class="scard"><div class="scard-label">Нийт сурагч</div><div class="scard-val">'+n+'</div></div>'+
+    '<div class="scard"><div class="scard-label">Дундаж оноо</div><div class="scard-val">'+avg+'</div></div>'+
+    '<div class="scard"><div class="scard-label">Дундаж %</div><div class="scard-val">'+avgP+'</div></div>'+
+    '<div class="scard"><div class="scard-label">Тэнцсэн</div><div class="scard-val">'+pass+'/'+n+'</div></div>';
+  renderStudents(data);
+  renderAnalysis(data);
+}
+
+function filterClass(c) { classFilter=c; renderTeacher(); }
+
+function renderStudents(data) {
+  const el = document.getElementById('t-students');
+  if (!data.length) { el.innerHTML='<div class="empty-state">Одоогоор дүн алга. Сурагчид тест хийсний дараа энд харагдана.</div>'; return; }
+  const rows = data.map(r => {
+    const gc = r.grade==='A'?'ga':r.grade==='B'?'gb':r.grade==='C'?'gc':'gd';
+    return '<div class="t-row">'+
+      '<div style="font-size:13px">'+r.name+'<br><span style="font-size:11px;color:var(--muted)">'+r.cls+' · '+r.time+'</span></div>'+
+      '<div style="font-weight:600">'+r.score+'/20</div>'+
+      '<div>'+r.pct+'%</div>'+
+      '<div><span class="gbadge '+gc+'">'+r.grade+'</span></div>'+
+      '<div style="font-size:11px;color:var(--muted)">G:'+r.g+' T:'+r.t+' E:'+r.e+'</div></div>';
+  }).join('');
+  el.innerHTML = '<div class="t-table"><div class="t-head"><div>Сурагч</div><div>Оноо</div><div>%</div><div>Үнэлгээ</div><div>Задаргаа</div></div>'+rows+'</div>';
+}
+
+function renderAnalysis(data) {
+  const el = document.getElementById('t-analysis');
+  if (!data.length) { el.innerHTML='<div class="empty-state">Дүн алга байна.</div>'; return; }
+  const n = data.length;
+  const gP = Math.round(data.reduce((a,r)=>a+r.g/7*100,0)/n);
+  const tP = Math.round(data.reduce((a,r)=>a+r.t/7*100,0)/n);
+  const eP = Math.round(data.reduce((a,r)=>a+r.e/6*100,0)/n);
+  const weak = [];
+  if (gP<70) weak.push('Grammar rules');
+  if (tP<70) weak.push('Verb tenses');
+  if (eP<70) weak.push('Error identification');
+  const alertHtml = weak.length
+    ? '<div class="alert-weak"><strong>⚠ Сайжруулах шаардлагатай:</strong><br>'+weak.map(w=>'<span class="weak-tag">'+w+'</span>').join('')+'</div>'
+    : '<div class="alert-ok">✓ Бүх ангилалд дундаж 70%+ — сайн үзүүлэлт!</div>';
+
+  // Grade distribution
+  const grades = {A:0,B:0,C:0,D:0};
+  data.forEach(r => { if(grades[r.grade]!==undefined) grades[r.grade]++; });
+
+  el.innerHTML =
+    '<div class="analysis-card">'+
+    '<h3 style="font-size:15px;font-weight:600;margin-bottom:1rem">Ангилал тус бүрийн дундаж оноо</h3>'+
+    '<div class="bar-row"><div class="bar-name">Grammar (7 асуулт)</div><div class="bar-track"><div class="bar-fill bf-grammar" style="width:'+gP+'%"></div></div><div class="bar-pct">'+gP+'%</div></div>'+
+    '<div class="bar-row"><div class="bar-name">Tenses (7 асуулт)</div><div class="bar-track"><div class="bar-fill bf-tense" style="width:'+tP+'%"></div></div><div class="bar-pct">'+tP+'%</div></div>'+
+    '<div class="bar-row"><div class="bar-name">Error ID (6 асуулт)</div><div class="bar-track"><div class="bar-fill bf-error" style="width:'+eP+'%"></div></div><div class="bar-pct">'+eP+'%</div></div>'+
+    alertHtml+'</div>'+
+    '<div class="analysis-card">'+
+    '<h3 style="font-size:15px;font-weight:600;margin-bottom:1rem">Үнэлгээний тархалт</h3>'+
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">'+
+    ['A','B','C','D'].map(g=>{
+      const cls=g==='A'?'ga':g==='B'?'gb':g==='C'?'gc':'gd';
+      return '<div class="stat-box"><div class="stat-label"><span class="gbadge '+cls+'">'+g+'</span></div><div class="stat-val">'+grades[g]+'</div></div>';
+    }).join('')+'</div></div>';
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('t-students').style.display = tab==='s'?'':'none';
+  document.getElementById('t-analysis').style.display = tab==='a'?'':'none';
+  document.getElementById('ttab-s').className = 'ttab'+(tab==='s'?' active':'');
+  document.getElementById('ttab-a').className = 'ttab'+(tab==='a'?' active':'');
+}
+
+function clearData() {
+  if (confirm('Бүх дүнг устгах уу? Энэ үйлдлийг буцааж болохгүй.')) {
+    saveResults([]);
+    renderTeacher();
+  }
+}
+</script>
+</body>
+</html>
